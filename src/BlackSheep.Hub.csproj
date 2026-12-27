@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>12</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageId>BlackSheep.Hub</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>StepStone Realty, LLC</Authors>
+    <Description>The Black Sheep Hub API for .NET</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://theblacksheephub.com/developers/docs</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/blacksheep-developers/hub-dotnet</RepositoryUrl>
+    <PackageTags>real-estate;crm;black-sheep-hub</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
