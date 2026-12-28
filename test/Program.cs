@@ -22,6 +22,7 @@ await Every.Call(hub);
 await Every.Call(Client("bsk_test_empty"));
 
 Samples.Connect();
+await Examples.Run(hub);
 await Samples.Read(hub);
 await Samples.Write(hub);
 await Samples.Errors(hub);

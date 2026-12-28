@@ -7,7 +7,8 @@ Work with one StepStone agent's CRM: contacts, tasks, deals, appointments, campa
 ## Install
 
 ```bash
-dotnet add package BlackSheep.Hub
+git clone https://github.com/blacksheep-developers/hub-dotnet ../hub-dotnet
+dotnet add reference ../hub-dotnet/src/BlackSheep.Hub.csproj
 ```
 
 Needs .NET 8 or newer.
