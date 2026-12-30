@@ -221,6 +221,15 @@ public sealed record Deal
     public string? Source { get; init; }
     public long? Probability { get; init; }
     public string? Priority { get; init; }
+    public DateOnly? EarnestMoneyDueDate { get; init; }
+    public DateOnly? OptionEndDate { get; init; }
+    public DateOnly? InspectionDate { get; init; }
+    public DateOnly? TitleCommitmentDueDate { get; init; }
+    public DateOnly? TitleObjectionDueDate { get; init; }
+    public DateOnly? FinancingDueDate { get; init; }
+    public DateOnly? AssignmentDueDate { get; init; }
+    public DateOnly? BuyerEarnestMoneyDueDate { get; init; }
+    public required IReadOnlyList<string> DatesDone { get; init; }
     public required bool Archived { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
     public required DateTimeOffset UpdatedAt { get; init; }
@@ -249,6 +258,24 @@ public sealed record DealCreate
     public long? Probability { get; init; }
     /// <summary>One of: low, medium, high, urgent.</summary>
     public string? Priority { get; init; }
+    /// <summary>Earnest money and option fee</summary>
+    public DateOnly? EarnestMoneyDueDate { get; init; }
+    /// <summary>End of the option period</summary>
+    public DateOnly? OptionEndDate { get; init; }
+    /// <summary>Inspection or walkthrough</summary>
+    public DateOnly? InspectionDate { get; init; }
+    /// <summary>Title commitment</summary>
+    public DateOnly? TitleCommitmentDueDate { get; init; }
+    /// <summary>Title objections</summary>
+    public DateOnly? TitleObjectionDueDate { get; init; }
+    /// <summary>Financing approval</summary>
+    public DateOnly? FinancingDueDate { get; init; }
+    /// <summary>Assignment signed by</summary>
+    public DateOnly? AssignmentDueDate { get; init; }
+    /// <summary>Your buyer's earnest money</summary>
+    public DateOnly? BuyerEarnestMoneyDueDate { get; init; }
+    /// <summary>The dates already met. Replaces the list</summary>
+    public IReadOnlyList<string>? DatesDone { get; init; }
     public required string Title { get; init; }
     public long? ValueCents { get; init; }
 }
@@ -283,6 +310,24 @@ public sealed record DealUpdate : Patch
     public long? Probability { get; init; }
     /// <summary>One of: low, medium, high, urgent.</summary>
     public string? Priority { get; init; }
+    /// <summary>Earnest money and option fee</summary>
+    public DateOnly? EarnestMoneyDueDate { get; init; }
+    /// <summary>End of the option period</summary>
+    public DateOnly? OptionEndDate { get; init; }
+    /// <summary>Inspection or walkthrough</summary>
+    public DateOnly? InspectionDate { get; init; }
+    /// <summary>Title commitment</summary>
+    public DateOnly? TitleCommitmentDueDate { get; init; }
+    /// <summary>Title objections</summary>
+    public DateOnly? TitleObjectionDueDate { get; init; }
+    /// <summary>Financing approval</summary>
+    public DateOnly? FinancingDueDate { get; init; }
+    /// <summary>Assignment signed by</summary>
+    public DateOnly? AssignmentDueDate { get; init; }
+    /// <summary>Your buyer's earnest money</summary>
+    public DateOnly? BuyerEarnestMoneyDueDate { get; init; }
+    /// <summary>The dates already met. Replaces the list</summary>
+    public IReadOnlyList<string>? DatesDone { get; init; }
     public string? Title { get; init; }
     public long? ValueCents { get; init; }
 }
@@ -436,6 +481,8 @@ public sealed record Pipeline
     public required string Name { get; init; }
     public required bool IsDefault { get; init; }
     public required bool IsShared { get; init; }
+    /// <summary>True for the agent's own deals, such as wholesale, not a client's</summary>
+    public required bool IsOwnDeals { get; init; }
     public required IReadOnlyList<Stage> Stages { get; init; }
 }
 
