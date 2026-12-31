@@ -58,7 +58,7 @@ public sealed class HubOptions
 
 internal sealed class Transport
 {
-    internal const string Version = "1.2.0";
+    internal const string Version = "1.3.0";
     internal static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,

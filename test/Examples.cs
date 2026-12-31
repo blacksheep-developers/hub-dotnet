@@ -33,6 +33,10 @@ internal static class Examples
             await hub.Contacts.DeleteAsync(4021);
         }
         {
+            var contact = await hub.Contacts.MergeAsync(4021, new ContactMerge { DuplicateId = 4022 });
+            Console.WriteLine($"{contact.Id} {contact.FirstName}");
+        }
+        {
             var page = await hub.Groups.ListAsync();
             foreach (var group in page.Data)
             {
@@ -74,6 +78,21 @@ internal static class Examples
         }
         {
             // AllAsync reads every page. ListAsync reads one.
+            await foreach (var message in hub.Messages.AllAsync(4021))
+            {
+                Console.WriteLine($"{message.Id} {message.Text}");
+            }
+        }
+        {
+            var message = await hub.Messages.SendAsync(4021, new MessageCreate
+            {
+                Channel = "text",
+                Text = "Is Thursday at 2 still good?",
+            }, "order-1042");
+            Console.WriteLine($"{message.Id} {message.Text}");
+        }
+        {
+            // AllAsync reads every page. ListAsync reads one.
             await foreach (var task in hub.Tasks.AllAsync())
             {
                 Console.WriteLine($"{task.Id} {task.Title}");
@@ -87,6 +106,13 @@ internal static class Examples
                 DueDate = DateOnly.Parse("2027-03-04"),
             });
             Console.WriteLine($"{task.Id} {task.Title}");
+        }
+        {
+            var page = await hub.Tasks.PeopleAsync();
+            foreach (var person in page.Data)
+            {
+                Console.WriteLine($"{person.Id} {person.Name}");
+            }
         }
         {
             var task = await hub.Tasks.GetAsync(7);
@@ -277,6 +303,28 @@ internal static class Examples
             {
                 Console.WriteLine($"{ceClass.Id} {ceClass.Name}");
             }
+        }
+        {
+            var report = await hub.Reports.KpisAsync();
+            Console.WriteLine($"{report.FromMonth} {report.ToMonth}");
+        }
+        {
+            var page = await hub.Reports.MarketingAsync();
+            foreach (var row in page.Data)
+            {
+                Console.WriteLine($"{row.Name} {row.ProfitCents}");
+            }
+        }
+        {
+            // MailCampaignsAllAsync reads every page. MailCampaignsAsync reads one.
+            await foreach (var mailCampaign in hub.Reports.MailCampaignsAllAsync())
+            {
+                Console.WriteLine($"{mailCampaign.Name} {mailCampaign.Responses}");
+            }
+        }
+        {
+            var mailCampaign = await hub.Reports.MailCampaignAsync(7);
+            Console.WriteLine($"{mailCampaign.Name} {mailCampaign.Responses}");
         }
         {
             var page = await hub.Webhooks.ListAsync();

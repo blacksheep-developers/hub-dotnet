@@ -133,12 +133,18 @@ public sealed record Contact
     public string? Zip { get; init; }
     public string? Country { get; init; }
     public string? Source { get; init; }
+    public string? MarketingChannel { get; init; }
+    public string? MarketingCampaign { get; init; }
     public required string Type { get; init; }
     public string? Notes { get; init; }
     public required IReadOnlyList<string> Tags { get; init; }
     public string? Stage { get; init; }
     /// <summary>Do not call, text or email this person</summary>
     public required bool DoNotContact { get; init; }
+    /// <summary>Do not text this person</summary>
+    public required bool TextOptOut { get; init; }
+    /// <summary>Send this person no marketing email</summary>
+    public required bool EmailOptOut { get; init; }
     /// <summary>Fields the Hub has a value for but cannot share, such as a skip traced phone</summary>
     public required IReadOnlyList<string> Withheld { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
@@ -160,10 +166,30 @@ public sealed record ContactCreate
     public string? Country { get; init; }
     /// <summary>Where this person came from</summary>
     public string? Source { get; init; }
+    /// <summary>How your marketing reached them, like Direct mail</summary>
+    public string? MarketingChannel { get; init; }
+    /// <summary>Which campaign, like October postcards</summary>
+    public string? MarketingCampaign { get; init; }
     public string? Notes { get; init; }
     /// <summary>Buyer, Seller, Lead and so on</summary>
     public string? Type { get; init; }
+    /// <summary>Where they are with the agent. One of: prospect, new, contacted, appointment, agreement, closed, nurture, dead.</summary>
+    public string? Stage { get; init; }
+    /// <summary>Replaces every tag</summary>
+    public IReadOnlyList<string>? Tags { get; init; }
+    /// <summary>true: nobody calls, texts or emails them. Only the agent can undo it.</summary>
+    public bool? DoNotContact { get; init; }
+    /// <summary>true: no more texts. Only the agent or the person can undo it.</summary>
+    public bool? TextOptOut { get; init; }
+    /// <summary>true: no more marketing email. Only the agent or the person can undo it.</summary>
+    public bool? EmailOptOut { get; init; }
     public required string FirstName { get; init; }
+}
+
+public sealed record ContactMerge
+{
+    /// <summary>The contact that goes away. Everything on it moves.</summary>
+    public required long DuplicateId { get; init; }
 }
 
 public sealed record ContactPage : IPage<Contact>
@@ -189,10 +215,28 @@ public sealed record ContactUpdate : Patch
     public string? Country { get; init; }
     /// <summary>Where this person came from</summary>
     public string? Source { get; init; }
+    /// <summary>How your marketing reached them, like Direct mail</summary>
+    public string? MarketingChannel { get; init; }
+    /// <summary>Which campaign, like October postcards</summary>
+    public string? MarketingCampaign { get; init; }
     public string? Notes { get; init; }
     /// <summary>Buyer, Seller, Lead and so on</summary>
     public string? Type { get; init; }
+    /// <summary>Where they are with the agent. One of: prospect, new, contacted, appointment, agreement, closed, nurture, dead.</summary>
+    public string? Stage { get; init; }
+    /// <summary>Replaces every tag</summary>
+    public IReadOnlyList<string>? Tags { get; init; }
+    /// <summary>true: nobody calls, texts or emails them. Only the agent can undo it.</summary>
+    public bool? DoNotContact { get; init; }
+    /// <summary>true: no more texts. Only the agent or the person can undo it.</summary>
+    public bool? TextOptOut { get; init; }
+    /// <summary>true: no more marketing email. Only the agent or the person can undo it.</summary>
+    public bool? EmailOptOut { get; init; }
     public string? FirstName { get; init; }
+    /// <summary>Adds to their tags</summary>
+    public IReadOnlyList<string>? AddTags { get; init; }
+    /// <summary>Takes tags off</summary>
+    public IReadOnlyList<string>? RemoveTags { get; init; }
 }
 
 public sealed record Deal
@@ -218,6 +262,9 @@ public sealed record Deal
     public long? AskingPriceCents { get; init; }
     public long? RepairEstimateCents { get; init; }
     public long? OfferCashCents { get; init; }
+    public long? BuyPriceCents { get; init; }
+    public long? ResalePriceCents { get; init; }
+    public long? ClosingCostsCents { get; init; }
     public string? Source { get; init; }
     public long? Probability { get; init; }
     public string? Priority { get; init; }
@@ -229,6 +276,8 @@ public sealed record Deal
     public DateOnly? FinancingDueDate { get; init; }
     public DateOnly? AssignmentDueDate { get; init; }
     public DateOnly? BuyerEarnestMoneyDueDate { get; init; }
+    public DateOnly? AToBClosingDate { get; init; }
+    public DateOnly? BToCClosingDate { get; init; }
     public required IReadOnlyList<string> DatesDone { get; init; }
     public required bool Archived { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
@@ -275,6 +324,12 @@ public sealed record DealCreate
     public long? AskingPriceCents { get; init; }
     public long? RepairEstimateCents { get; init; }
     public long? OfferCashCents { get; init; }
+    /// <summary>Double closing: what the agent pays the seller</summary>
+    public long? BuyPriceCents { get; init; }
+    /// <summary>Double closing: what the end buyer pays the agent</summary>
+    public long? ResalePriceCents { get; init; }
+    /// <summary>Double closing: what both closings cost the agent</summary>
+    public long? ClosingCostsCents { get; init; }
     public string? Source { get; init; }
     public long? Probability { get; init; }
     /// <summary>One of: low, medium, high, urgent.</summary>
@@ -295,6 +350,10 @@ public sealed record DealCreate
     public DateOnly? AssignmentDueDate { get; init; }
     /// <summary>Your buyer's earnest money</summary>
     public DateOnly? BuyerEarnestMoneyDueDate { get; init; }
+    /// <summary>Double closing: the agent buys from the seller</summary>
+    public DateOnly? AToBClosingDate { get; init; }
+    /// <summary>Double closing: the agent resells to the end buyer</summary>
+    public DateOnly? BToCClosingDate { get; init; }
     /// <summary>The dates already met. Replaces the list</summary>
     public IReadOnlyList<string>? DatesDone { get; init; }
     public required string Title { get; init; }
@@ -350,6 +409,12 @@ public sealed record DealUpdate : Patch
     public long? AskingPriceCents { get; init; }
     public long? RepairEstimateCents { get; init; }
     public long? OfferCashCents { get; init; }
+    /// <summary>Double closing: what the agent pays the seller</summary>
+    public long? BuyPriceCents { get; init; }
+    /// <summary>Double closing: what the end buyer pays the agent</summary>
+    public long? ResalePriceCents { get; init; }
+    /// <summary>Double closing: what both closings cost the agent</summary>
+    public long? ClosingCostsCents { get; init; }
     public string? Source { get; init; }
     public long? Probability { get; init; }
     /// <summary>One of: low, medium, high, urgent.</summary>
@@ -370,6 +435,10 @@ public sealed record DealUpdate : Patch
     public DateOnly? AssignmentDueDate { get; init; }
     /// <summary>Your buyer's earnest money</summary>
     public DateOnly? BuyerEarnestMoneyDueDate { get; init; }
+    /// <summary>Double closing: the agent buys from the seller</summary>
+    public DateOnly? AToBClosingDate { get; init; }
+    /// <summary>Double closing: the agent resells to the end buyer</summary>
+    public DateOnly? BToCClosingDate { get; init; }
     /// <summary>The dates already met. Replaces the list</summary>
     public IReadOnlyList<string>? DatesDone { get; init; }
     public string? Title { get; init; }
@@ -459,6 +528,68 @@ public sealed record GroupList : IPage<Group>
     public string? NextCursor { get; init; }
 }
 
+public sealed record KpiMonth
+{
+    /// <summary>Closed deals the agent bought and resold</summary>
+    public required long DoubleClosings { get; init; }
+    /// <summary>Closings that paid a commission. The amounts are not in the API</summary>
+    public required long CommissionClosings { get; init; }
+    /// <summary>Closed, and what it made is not known to this app. Never counted as 0</summary>
+    public required long ClosingsWithoutAmount { get; init; }
+    public required long AssignmentFeesCents { get; init; }
+    /// <summary>Resale price less buy price and closing costs. Below 0 is a loss</summary>
+    public required long DoubleClosingProfitCents { get; init; }
+    /// <summary>Assignment fees plus double-closing profit</summary>
+    public required long MadeCents { get; init; }
+    public required long SpentCents { get; init; }
+    public required long QualifiedLeads { get; init; }
+    public long? CostPerQualifiedLeadCents { get; init; }
+    public required long Offers { get; init; }
+    public required long Contracts { get; init; }
+    public required long Closed { get; init; }
+    public long? AverageAssignmentFeeCents { get; init; }
+    public long? AverageDoubleClosingProfitCents { get; init; }
+    /// <summary>Like 2027-03</summary>
+    public required string Month { get; init; }
+}
+
+public sealed record KpiNumbers
+{
+    /// <summary>Closed deals the agent bought and resold</summary>
+    public required long DoubleClosings { get; init; }
+    /// <summary>Closings that paid a commission. The amounts are not in the API</summary>
+    public required long CommissionClosings { get; init; }
+    /// <summary>Closed, and what it made is not known to this app. Never counted as 0</summary>
+    public required long ClosingsWithoutAmount { get; init; }
+    public required long AssignmentFeesCents { get; init; }
+    /// <summary>Resale price less buy price and closing costs. Below 0 is a loss</summary>
+    public required long DoubleClosingProfitCents { get; init; }
+    /// <summary>Assignment fees plus double-closing profit</summary>
+    public required long MadeCents { get; init; }
+    public required long SpentCents { get; init; }
+    public required long QualifiedLeads { get; init; }
+    public long? CostPerQualifiedLeadCents { get; init; }
+    public required long Offers { get; init; }
+    public required long Contracts { get; init; }
+    public required long Closed { get; init; }
+    public long? AverageAssignmentFeeCents { get; init; }
+    public long? AverageDoubleClosingProfitCents { get; init; }
+}
+
+public sealed record KpiReport
+{
+    public required string FromMonth { get; init; }
+    public required string ToMonth { get; init; }
+    public string? Source { get; init; }
+    /// <summary>Oldest first</summary>
+    public required IReadOnlyList<KpiMonth> Months { get; init; }
+    public required KpiNumbers Total { get; init; }
+    /// <summary>What source can be</summary>
+    public required IReadOnlyList<string> Sources { get; init; }
+    /// <summary>True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more</summary>
+    public required bool LeftOut { get; init; }
+}
+
 public sealed record LeadList
 {
     public required long Id { get; init; }
@@ -477,6 +608,159 @@ public sealed record LeadListPage : IPage<LeadList>
     public string? NextCursor { get; init; }
 }
 
+public sealed record MailCampaign
+{
+    public DateOnly? FirstMailedOn { get; init; }
+    public DateOnly? LastMailedOn { get; init; }
+    public required long Sent { get; init; }
+    /// <summary>Pieces that reached the mailbox</summary>
+    public required long Delivered { get; init; }
+    /// <summary>How many of delivered had no scan, so the date is worked out</summary>
+    public required long DeliveredEstimated { get; init; }
+    /// <summary>Pieces the post office sent back</summary>
+    public required long Returned { get; init; }
+    /// <summary>Owners who opened the piece's link, or answered within 90 days of it</summary>
+    public required long Responses { get; init; }
+    public required long Appointments { get; init; }
+    public required long Deals { get; init; }
+    public required long CostCents { get; init; }
+    public long? CostPerResponseCents { get; init; }
+    public long? CostPerDealCents { get; init; }
+    public required long Id { get; init; }
+    public required string Name { get; init; }
+    /// <summary>One of: draft, active, paused, done, archived.</summary>
+    public required string Status { get; init; }
+    public required DateTimeOffset CreatedAt { get; init; }
+    public DateTimeOffset? StartedAt { get; init; }
+    /// <summary>True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more</summary>
+    public required bool LeftOut { get; init; }
+}
+
+public sealed record MailCampaignDetail
+{
+    public DateOnly? FirstMailedOn { get; init; }
+    public DateOnly? LastMailedOn { get; init; }
+    public required long Sent { get; init; }
+    /// <summary>Pieces that reached the mailbox</summary>
+    public required long Delivered { get; init; }
+    /// <summary>How many of delivered had no scan, so the date is worked out</summary>
+    public required long DeliveredEstimated { get; init; }
+    /// <summary>Pieces the post office sent back</summary>
+    public required long Returned { get; init; }
+    /// <summary>Owners who opened the piece's link, or answered within 90 days of it</summary>
+    public required long Responses { get; init; }
+    public required long Appointments { get; init; }
+    public required long Deals { get; init; }
+    public required long CostCents { get; init; }
+    public long? CostPerResponseCents { get; init; }
+    public long? CostPerDealCents { get; init; }
+    public required long Id { get; init; }
+    public required string Name { get; init; }
+    /// <summary>One of: draft, active, paused, done, archived.</summary>
+    public required string Status { get; init; }
+    public required DateTimeOffset CreatedAt { get; init; }
+    public DateTimeOffset? StartedAt { get; init; }
+    /// <summary>True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more</summary>
+    public required bool LeftOut { get; init; }
+    public required IReadOnlyList<MailStep> Steps { get; init; }
+}
+
+public sealed record MailCampaignPage : IPage<MailCampaign>
+{
+    public required IReadOnlyList<MailCampaign> Data { get; init; }
+    public string? NextCursor { get; init; }
+}
+
+public sealed record MailStep
+{
+    public DateOnly? FirstMailedOn { get; init; }
+    public DateOnly? LastMailedOn { get; init; }
+    public required long Sent { get; init; }
+    /// <summary>Pieces that reached the mailbox</summary>
+    public required long Delivered { get; init; }
+    /// <summary>How many of delivered had no scan, so the date is worked out</summary>
+    public required long DeliveredEstimated { get; init; }
+    /// <summary>Pieces the post office sent back</summary>
+    public required long Returned { get; init; }
+    /// <summary>Owners who opened the piece's link, or answered within 90 days of it</summary>
+    public required long Responses { get; init; }
+    public required long Appointments { get; init; }
+    public required long Deals { get; init; }
+    public required long CostCents { get; init; }
+    public long? CostPerResponseCents { get; init; }
+    public long? CostPerDealCents { get; init; }
+    /// <summary>1 is the first piece</summary>
+    public required long Step { get; init; }
+    /// <summary>Days after the piece before it</summary>
+    public long? DelayDays { get; init; }
+}
+
+public sealed record MarketingNumbers
+{
+    /// <summary>Closed deals the agent bought and resold</summary>
+    public required long DoubleClosings { get; init; }
+    /// <summary>Closings that paid a commission. The amounts are not in the API</summary>
+    public required long CommissionClosings { get; init; }
+    /// <summary>Closed, and what it made is not known to this app. Never counted as 0</summary>
+    public required long ClosingsWithoutAmount { get; init; }
+    public required long AssignmentFeesCents { get; init; }
+    /// <summary>Resale price less buy price and closing costs. Below 0 is a loss</summary>
+    public required long DoubleClosingProfitCents { get; init; }
+    /// <summary>Assignment fees plus double-closing profit</summary>
+    public required long MadeCents { get; init; }
+    public required long People { get; init; }
+    public required long Leads { get; init; }
+    public required long Appointments { get; init; }
+    public required long Contracts { get; init; }
+    public required long Closed { get; init; }
+    public required long SpentCents { get; init; }
+    public long? CostPerLeadCents { get; init; }
+    public long? CostPerClosingCents { get; init; }
+    /// <summary>made_cents less spent_cents. Commissions are not in it</summary>
+    public required long ProfitCents { get; init; }
+}
+
+public sealed record MarketingReport : IPage<MarketingRow>
+{
+    /// <summary>One of: source, channel, campaign.</summary>
+    public required string By { get; init; }
+    /// <summary>One of: 30_days, 90_days, 12_months, all_time.</summary>
+    public required string Period { get; init; }
+    /// <summary>Most profit first</summary>
+    public required IReadOnlyList<MarketingRow> Data { get; init; }
+    public required MarketingNumbers Total { get; init; }
+    /// <summary>True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more</summary>
+    public required bool LeftOut { get; init; }
+    public string? NextCursor { get; init; }
+}
+
+public sealed record MarketingRow
+{
+    /// <summary>Closed deals the agent bought and resold</summary>
+    public required long DoubleClosings { get; init; }
+    /// <summary>Closings that paid a commission. The amounts are not in the API</summary>
+    public required long CommissionClosings { get; init; }
+    /// <summary>Closed, and what it made is not known to this app. Never counted as 0</summary>
+    public required long ClosingsWithoutAmount { get; init; }
+    public required long AssignmentFeesCents { get; init; }
+    /// <summary>Resale price less buy price and closing costs. Below 0 is a loss</summary>
+    public required long DoubleClosingProfitCents { get; init; }
+    /// <summary>Assignment fees plus double-closing profit</summary>
+    public required long MadeCents { get; init; }
+    public required long People { get; init; }
+    public required long Leads { get; init; }
+    public required long Appointments { get; init; }
+    public required long Contracts { get; init; }
+    public required long Closed { get; init; }
+    public required long SpentCents { get; init; }
+    public long? CostPerLeadCents { get; init; }
+    public long? CostPerClosingCents { get; init; }
+    /// <summary>made_cents less spent_cents. Commissions are not in it</summary>
+    public required long ProfitCents { get; init; }
+    /// <summary>The source, channel or campaign, or "Not recorded"</summary>
+    public required string Name { get; init; }
+}
+
 public sealed record Me
 {
     public required string App { get; init; }
@@ -487,6 +771,38 @@ public sealed record Me
     public required IReadOnlyList<string> Permissions { get; init; }
     public required long MonthlyCapCents { get; init; }
     public required long SpentThisMonthCents { get; init; }
+}
+
+public sealed record Message
+{
+    public required long Id { get; init; }
+    public required long ContactId { get; init; }
+    /// <summary>One of: text, email.</summary>
+    public required string Channel { get; init; }
+    /// <summary>One of: sent, received.</summary>
+    public required string Direction { get; init; }
+    public string? Subject { get; init; }
+    public required string Text { get; init; }
+    /// <summary>Who sent it, when it was sent. One of: agent, app, automatic.</summary>
+    public string? SentBy { get; init; }
+    public required DateTimeOffset CreatedAt { get; init; }
+}
+
+/// <summary>Goes out from the agent's own number or email address, as the agent.</summary>
+public sealed record MessageCreate
+{
+    /// <summary>One of: text, email.</summary>
+    public required string Channel { get; init; }
+    /// <summary>What to say. A text can be 1,200 characters at most.</summary>
+    public required string Text { get; init; }
+    /// <summary>For an email</summary>
+    public string? Subject { get; init; }
+}
+
+public sealed record MessagePage : IPage<Message>
+{
+    public required IReadOnlyList<Message> Data { get; init; }
+    public string? NextCursor { get; init; }
 }
 
 public sealed record NewWebhook
@@ -699,6 +1015,8 @@ public sealed record CrmTask
     public DateOnly? DueDate { get; init; }
     public string? DueTime { get; init; }
     public long? ContactId { get; init; }
+    /// <summary>Who it is for</summary>
+    public long? AssignedTo { get; init; }
     public DateTimeOffset? CompletedAt { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
     public required DateTimeOffset UpdatedAt { get; init; }
@@ -712,6 +1030,8 @@ public sealed record TaskCreate
     public string? DueTime { get; init; }
     /// <summary>One of: low, medium, high, urgent.</summary>
     public string? Priority { get; init; }
+    /// <summary>Someone on the agent's team, from `listTaskPeople`</summary>
+    public long? AssignedTo { get; init; }
     public required string Title { get; init; }
     public long? ContactId { get; init; }
 }
@@ -720,6 +1040,20 @@ public sealed record TaskPage : IPage<CrmTask>
 {
     public required IReadOnlyList<CrmTask> Data { get; init; }
     public string? NextCursor { get; init; }
+}
+
+public sealed record TaskPeople : IPage<TaskPerson>
+{
+    public required IReadOnlyList<TaskPerson> Data { get; init; }
+    public string? NextCursor { get; init; }
+}
+
+public sealed record TaskPerson
+{
+    public required long Id { get; init; }
+    public required string Name { get; init; }
+    /// <summary>The agent this app works for</summary>
+    public required bool IsAgent { get; init; }
 }
 
 /// <summary>Send only what changes.</summary>
@@ -731,6 +1065,8 @@ public sealed record TaskUpdate : Patch
     public string? DueTime { get; init; }
     /// <summary>One of: low, medium, high, urgent.</summary>
     public string? Priority { get; init; }
+    /// <summary>Someone on the agent's team, from `listTaskPeople`</summary>
+    public long? AssignedTo { get; init; }
     public string? Title { get; init; }
     /// <summary>true finishes it, false reopens it</summary>
     public bool? Completed { get; init; }
@@ -770,7 +1106,7 @@ public sealed record WebhookCreate
 {
     /// <summary>An https:// address of yours</summary>
     public required string Url { get; init; }
-    /// <summary>Any of: contact.created, contact.updated, contact.deleted, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated</summary>
+    /// <summary>Any of: contact.created, contact.updated, contact.deleted, contact.stage_changed, contact.do_not_contact, text.received, text.sent, email.received, email.sent, note.created, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated, campaign.joined, campaign.completed, campaign.stopped</summary>
     public required IReadOnlyList<string> Events { get; init; }
 }
 
@@ -824,6 +1160,10 @@ public sealed class ContactsApi
     /// <summary>Remove a contact. Needs `contacts:write`.</summary>
     public Task DeleteAsync(long contactId, CancellationToken cancel = default) =>
         _http.Send(HttpMethod.Delete, $"/contacts/{contactId}", null, null, cancel);
+
+    /// <summary>Merge a duplicate into a contact. Needs `contacts:write`.</summary>
+    public Task<Contact> MergeAsync(long contactId, ContactMerge body, CancellationToken cancel = default) =>
+        _http.Send<Contact>(HttpMethod.Post, $"/contacts/{contactId}/merge", body, null, cancel);
 }
 
 public sealed class GroupsApi
@@ -855,6 +1195,25 @@ public sealed class GroupsApi
     /// <summary>Take a contact out of a group. Needs `contacts:write`.</summary>
     public Task RemoveContactAsync(long groupId, long contactId, CancellationToken cancel = default) =>
         _http.Send(HttpMethod.Delete, $"/groups/{groupId}/contacts/{contactId}", null, null, cancel);
+}
+
+public sealed class MessagesApi
+{
+    private readonly Transport _http;
+
+    internal MessagesApi(Transport http) => _http = http;
+
+    /// <summary>List texts and emails with a contact. Needs `messages:read`.</summary>
+    public Task<MessagePage> ListAsync(long contactId, long? limit = null, string? cursor = null, CancellationToken cancel = default) =>
+        _http.Send<MessagePage>(HttpMethod.Get, $"/contacts/{contactId}/messages" + Transport.Query(("limit", limit), ("cursor", cursor)), null, null, cancel);
+
+    /// <summary>List texts and emails with a contact, page after page. Needs `messages:read`.</summary>
+    public IAsyncEnumerable<Message> AllAsync(long contactId, long? limit = null, CancellationToken cancel = default) =>
+        _http.Pages<MessagePage, Message>(at => $"/contacts/{contactId}/messages" + Transport.Query(("limit", limit), ("cursor", at)), cancel);
+
+    /// <summary>Send one text or email. Needs `messages:send`.</summary>
+    public Task<Message> SendAsync(long contactId, MessageCreate body, string? idempotencyKey = null, CancellationToken cancel = default) =>
+        _http.Send<Message>(HttpMethod.Post, $"/contacts/{contactId}/messages", body, idempotencyKey ?? Transport.NewKey(), cancel);
 }
 
 public sealed class NotesApi
@@ -889,6 +1248,10 @@ public sealed class TasksApi
     /// <summary>Add a task. Needs `tasks:write`.</summary>
     public Task<CrmTask> CreateAsync(TaskCreate body, string? idempotencyKey = null, CancellationToken cancel = default) =>
         _http.Send<CrmTask>(HttpMethod.Post, "/tasks", body, idempotencyKey ?? Transport.NewKey(), cancel);
+
+    /// <summary>List who a task can be given to. Needs `tasks:read`.</summary>
+    public Task<TaskPeople> PeopleAsync(CancellationToken cancel = default) =>
+        _http.Send<TaskPeople>(HttpMethod.Get, "/tasks/people", null, null, cancel);
 
     /// <summary>Get a task. Needs `tasks:read`.</summary>
     public Task<CrmTask> GetAsync(long taskId, CancellationToken cancel = default) =>
@@ -1072,6 +1435,33 @@ public sealed class HomesApi
         _http.Send<PropertyRecord>(HttpMethod.Post, "/property-record", body, null, cancel);
 }
 
+public sealed class ReportsApi
+{
+    private readonly Transport _http;
+
+    internal ReportsApi(Transport http) => _http = http;
+
+    /// <summary>Read the KPI dashboard, month by month. Needs `reports:read`.</summary>
+    public Task<KpiReport> KpisAsync(string? fromMonth = null, string? toMonth = null, string? source = null, CancellationToken cancel = default) =>
+        _http.Send<KpiReport>(HttpMethod.Get, "/reports/kpis" + Transport.Query(("from_month", fromMonth), ("to_month", toMonth), ("source", source)), null, null, cancel);
+
+    /// <summary>Read cost, leads, deals and profit by source, channel or campaign. Needs `reports:read`.</summary>
+    public Task<MarketingReport> MarketingAsync(string? by = null, string? period = null, CancellationToken cancel = default) =>
+        _http.Send<MarketingReport>(HttpMethod.Get, "/reports/marketing" + Transport.Query(("by", by), ("period", period)), null, null, cancel);
+
+    /// <summary>List mail campaigns and their results. Needs `reports:read`.</summary>
+    public Task<MailCampaignPage> MailCampaignsAsync(long? limit = null, string? cursor = null, string? status = null, CancellationToken cancel = default) =>
+        _http.Send<MailCampaignPage>(HttpMethod.Get, "/mail-campaigns" + Transport.Query(("limit", limit), ("cursor", cursor), ("status", status)), null, null, cancel);
+
+    /// <summary>List mail campaigns and their results, page after page. Needs `reports:read`.</summary>
+    public IAsyncEnumerable<MailCampaign> MailCampaignsAllAsync(long? limit = null, string? status = null, CancellationToken cancel = default) =>
+        _http.Pages<MailCampaignPage, MailCampaign>(at => "/mail-campaigns" + Transport.Query(("limit", limit), ("status", status), ("cursor", at)), cancel);
+
+    /// <summary>Get one mail campaign, piece by piece. Needs `reports:read`.</summary>
+    public Task<MailCampaignDetail> MailCampaignAsync(long campaignId, CancellationToken cancel = default) =>
+        _http.Send<MailCampaignDetail>(HttpMethod.Get, $"/mail-campaigns/{campaignId}", null, null, cancel);
+}
+
 public sealed class TransactionsApi
 {
     private readonly Transport _http;
@@ -1153,6 +1543,7 @@ public sealed class BlackSheepHub
         Account = new(http);
         Contacts = new(http);
         Groups = new(http);
+        Messages = new(http);
         Notes = new(http);
         Tasks = new(http);
         Reminders = new(http);
@@ -1162,6 +1553,7 @@ public sealed class BlackSheepHub
         Campaigns = new(http);
         Lists = new(http);
         Homes = new(http);
+        Reports = new(http);
         Transactions = new(http);
         Events = new(http);
         Classes = new(http);
@@ -1171,6 +1563,7 @@ public sealed class BlackSheepHub
     public AccountApi Account { get; }
     public ContactsApi Contacts { get; }
     public GroupsApi Groups { get; }
+    public MessagesApi Messages { get; }
     public NotesApi Notes { get; }
     public TasksApi Tasks { get; }
     public RemindersApi Reminders { get; }
@@ -1180,6 +1573,7 @@ public sealed class BlackSheepHub
     public CampaignsApi Campaigns { get; }
     public ListsApi Lists { get; }
     public HomesApi Homes { get; }
+    public ReportsApi Reports { get; }
     public TransactionsApi Transactions { get; }
     public EventsApi Events { get; }
     public ClassesApi Classes { get; }
