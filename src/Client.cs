@@ -235,6 +235,27 @@ public sealed record Deal
     public required DateTimeOffset UpdatedAt { get; init; }
 }
 
+public sealed record DealAnalysis
+{
+    public required string Address { get; init; }
+    /// <summary>One of: A, B, C, D, F.</summary>
+    public required string Condition { get; init; }
+    /// <summary>Worth fixed up</summary>
+    public Estimate? Arv { get; init; }
+    /// <summary>Worth today</summary>
+    public Estimate? AsIs { get; init; }
+    /// <summary>Rent a month</summary>
+    public Estimate? Rent { get; init; }
+    public required Repairs Repairs { get; init; }
+    /// <summary>One of: wholesale, flip, rental, wrap.</summary>
+    public string? BestPlan { get; init; }
+    public required IReadOnlyList<PlanResult> Plans { get; init; }
+    /// <summary>What to send for a fuller answer</summary>
+    public required IReadOnlyList<string> Missing { get; init; }
+    /// <summary>Words to show a person beside the figures</summary>
+    public required IReadOnlyList<string> Notes { get; init; }
+}
+
 public sealed record DealCreate
 {
     public string? Description { get; init; }
@@ -284,6 +305,29 @@ public sealed record DealPage : IPage<Deal>
 {
     public required IReadOnlyList<Deal> Data { get; init; }
     public string? NextCursor { get; init; }
+}
+
+/// <summary>Only the address is needed. Anything you send is used instead of our own figure.</summary>
+public sealed record DealQuestion
+{
+    /// <summary>Street, city and ZIP code: 100 Sample St, Austin, TX 78701</summary>
+    public required string Address { get; init; }
+    /// <summary>What you would pay for it</summary>
+    public long? PriceCents { get; init; }
+    /// <summary>Repairs to make it like new, before any cushion. The agent's cushion, 10% unless they changed it, is added.</summary>
+    public long? RepairsCents { get; init; }
+    /// <summary>Worth fixed up</summary>
+    public long? ArvCents { get; init; }
+    /// <summary>Worth today</summary>
+    public long? AsIsCents { get; init; }
+    /// <summary>Rent a month</summary>
+    public long? RentCents { get; init; }
+    /// <summary>A is like new, C needs cosmetic work, F is a gut job. One of: A, B, C, D, F.</summary>
+    public string? Condition { get; init; }
+    public long? Beds { get; init; }
+    public double? Baths { get; init; }
+    public long? Sqft { get; init; }
+    public long? YearBuilt { get; init; }
 }
 
 /// <summary>Send only what changes. null empties a field.</summary>
@@ -350,6 +394,17 @@ public sealed record DeliveryPage : IPage<Delivery>
 {
     public required IReadOnlyList<Delivery> Data { get; init; }
     public string? NextCursor { get; init; }
+}
+
+public sealed record Estimate
+{
+    public required long Cents { get; init; }
+    public long? LowCents { get; init; }
+    public long? HighCents { get; init; }
+    /// <summary>sales: homes sold or leased nearby. county: the county's value. hud: HUD's fair rent. investor_rule: what a cash investor would pay. sent: your own. One of: sales, county, hud, investor_rule, sent.</summary>
+    public required string Basis { get; init; }
+    /// <summary>How many sales or leases, when basis is sales</summary>
+    public long? BasedOn { get; init; }
 }
 
 public sealed record Event
@@ -492,6 +547,27 @@ public sealed record PipelineList : IPage<Pipeline>
     public string? NextCursor { get; init; }
 }
 
+public sealed record PlanResult
+{
+    /// <summary>One of: wholesale, flip, rental, wrap.</summary>
+    public required string Plan { get; init; }
+    /// <summary>Against the agent's own targets. One of: A, B, C, D, F.</summary>
+    public string? Grade { get; init; }
+    /// <summary>After every cost, over the whole plan: for a rental, the years it is kept</summary>
+    public long? ProfitCents { get; init; }
+    /// <summary>Cash each month, for a rental or a wrap</summary>
+    public long? MonthlyCents { get; init; }
+    public long? CashNeededCents { get; init; }
+    /// <summary>A year's cash on the cash left in</summary>
+    public double? CashOnCashPct { get; init; }
+    /// <summary>How long the plan runs</summary>
+    public long? Months { get; init; }
+    /// <summary>The most to pay and still meet the agent's targets</summary>
+    public long? MaxPriceCents { get; init; }
+    /// <summary>What is missing, when there is no result</summary>
+    public string? WhyNot { get; init; }
+}
+
 public sealed record Profile
 {
     public required long Id { get; init; }
@@ -506,6 +582,29 @@ public sealed record Profile
     public string? PhotoUrl { get; init; }
 }
 
+public sealed record PropertyRecord
+{
+    public required string County { get; init; }
+    public required string Address { get; init; }
+    public string? City { get; init; }
+    public string? Zip { get; init; }
+    public string? OwnerName { get; init; }
+    /// <summary>The county hides this owner</summary>
+    public required bool Confidential { get; init; }
+    public string? MailingAddress { get; init; }
+    public string? MailingCity { get; init; }
+    public string? MailingState { get; init; }
+    public string? MailingZip { get; init; }
+    public long? YearBuilt { get; init; }
+    public long? LivingSqft { get; init; }
+    public double? LandAcres { get; init; }
+    /// <summary>The county's value</summary>
+    public long? MarketValueCents { get; init; }
+    public long? TaxYear { get; init; }
+    /// <summary>When the county's file is from</summary>
+    public DateOnly? AsOf { get; init; }
+}
+
 public sealed record Purchase
 {
     public required long ListId { get; init; }
@@ -518,6 +617,15 @@ public sealed record Purchase
     public required IReadOnlyList<long> ContactIds { get; init; }
     /// <summary>One of: no_more_leads, wallet_empty.</summary>
     public string? StoppedBecause { get; init; }
+}
+
+/// <summary>In the body, so an address never sits in a web log.</summary>
+public sealed record RecordQuestion
+{
+    /// <summary>The street address, with any unit: 100 Sample St</summary>
+    public required string Address { get; init; }
+    /// <summary>Its five digit ZIP code</summary>
+    public required string Zip { get; init; }
 }
 
 public sealed record Reminder
@@ -559,6 +667,16 @@ public sealed record ReminderUpdate : Patch
     public DateTimeOffset? RemindAt { get; init; }
     public string? Description { get; init; }
     public bool? Completed { get; init; }
+}
+
+public sealed record Repairs
+{
+    /// <summary>To make it like new</summary>
+    public long? FullCents { get; init; }
+    /// <summary>To make it ready to rent</summary>
+    public long? RentReadyCents { get; init; }
+    /// <summary>One of: estimate, sent.</summary>
+    public required string Basis { get; init; }
 }
 
 public sealed record Stage
@@ -939,6 +1057,21 @@ public sealed class ListsApi
         _http.Send<Purchase>(HttpMethod.Post, $"/lists/{listId}/buy", body, idempotencyKey ?? Transport.NewKey(), cancel);
 }
 
+public sealed class HomesApi
+{
+    private readonly Transport _http;
+
+    internal HomesApi(Transport http) => _http = http;
+
+    /// <summary>Analyze a deal. Needs `analysis:read`.</summary>
+    public Task<DealAnalysis> AnalyzeDealAsync(DealQuestion body, CancellationToken cancel = default) =>
+        _http.Send<DealAnalysis>(HttpMethod.Post, "/deal-analysis", body, null, cancel);
+
+    /// <summary>Look up a county property record. Needs `property:read`.</summary>
+    public Task<PropertyRecord> GetPropertyRecordAsync(RecordQuestion body, CancellationToken cancel = default) =>
+        _http.Send<PropertyRecord>(HttpMethod.Post, "/property-record", body, null, cancel);
+}
+
 public sealed class TransactionsApi
 {
     private readonly Transport _http;
@@ -1028,6 +1161,7 @@ public sealed class BlackSheepHub
         Appointments = new(http);
         Campaigns = new(http);
         Lists = new(http);
+        Homes = new(http);
         Transactions = new(http);
         Events = new(http);
         Classes = new(http);
@@ -1045,6 +1179,7 @@ public sealed class BlackSheepHub
     public AppointmentsApi Appointments { get; }
     public CampaignsApi Campaigns { get; }
     public ListsApi Lists { get; }
+    public HomesApi Homes { get; }
     public TransactionsApi Transactions { get; }
     public EventsApi Events { get; }
     public ClassesApi Classes { get; }

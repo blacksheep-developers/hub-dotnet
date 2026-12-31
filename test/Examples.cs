@@ -233,6 +233,23 @@ internal static class Examples
             Console.WriteLine($"{order.Bought} {order.CostCents}");
         }
         {
+            var analysis = await hub.Homes.AnalyzeDealAsync(new DealQuestion
+            {
+                Address = "100 Sample St, Austin, TX 78701",
+                PriceCents = 17000000,
+                ArvCents = 41000000,
+            });
+            Console.WriteLine($"{analysis.BestPlan} {analysis.Condition}");
+        }
+        {
+            var record = await hub.Homes.GetPropertyRecordAsync(new RecordQuestion
+            {
+                Address = "100 Sample St, Austin, TX 78701",
+                Zip = "78701",
+            });
+            Console.WriteLine($"{record.OwnerName} {record.YearBuilt}");
+        }
+        {
             var me = await hub.Account.MeAsync();
             Console.WriteLine($"{me.App} {me.Mode}");
         }

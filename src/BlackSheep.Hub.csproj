@@ -6,7 +6,7 @@
     <LangVersion>12</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <PackageId>BlackSheep.Hub</PackageId>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>StepStone Realty, LLC</Authors>
     <Description>The Black Sheep Hub API for .NET</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

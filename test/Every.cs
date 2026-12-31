@@ -56,6 +56,8 @@ internal static class Every
         await hub.Lists.ListContactsAsync(7, 7, "0");
         await foreach (var _ in hub.Lists.ListContactsAllAsync(7, 7)) { }
         await hub.Lists.BuyAsync(7, new BuyLeads { MaxLeads = 7 });
+        await hub.Homes.AnalyzeDealAsync(new DealQuestion { Address = "Zoë & Co", PriceCents = 7, RepairsCents = 7, ArvCents = 7, AsIsCents = 7, RentCents = 7, Condition = "A", Beds = 7, Baths = 1.5, Sqft = 7, YearBuilt = 7 });
+        await hub.Homes.GetPropertyRecordAsync(new RecordQuestion { Address = "Zoë & Co", Zip = "Zoë & Co" });
         await hub.Account.MeAsync();
         await hub.Account.ProfileAsync();
         await hub.Transactions.ListAsync("open", 7, "0");
